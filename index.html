@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Link WhatsApp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
+        <h1 class="text-2xl font-bold text-gray-800 mb-6 text-center">WhatsApp Sender</h1>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Telefone (apenas números)</label>
+                <input type="text" id="phone" placeholder="Ex: 11999999999" 
+                    class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500 outline-none transition-all">
+                <p class="text-xs text-gray-500 mt-1">DDD + Número (sem espaços ou traços).</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Mensagem</label>
+                <textarea id="message" rows="4" placeholder="Digite sua mensagem aqui..."
+                    class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500 outline-none transition-all"></textarea>
+            </div>
+
+            <button onclick="sendWhatsApp()" 
+                class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-md transition-colors flex items-center justify-center gap-2">
+                Enviar para WhatsApp
+            </button>
+        </div>
+
+        <p class="text-center text-xs text-gray-400 mt-6">A mensagem fica salva automaticamente para o próximo envio.</p>
+    </div>
+
+    <script>
+        // Seleção dos elementos
+        const phoneInput = document.getElementById('phone');
+        const messageInput = document.getElementById('message');
+
+        // 1. Carregar dados do LocalStorage ao abrir a página
+        window.onload = () => {
+            const savedMessage = localStorage.getItem('saved_whatsapp_msg');
+            const savedPhone = localStorage.getItem('saved_whatsapp_phone');
+
+            if (savedMessage) messageInput.value = savedMessage;
+            if (savedPhone) phoneInput.value = savedPhone;
+        };
+
+        // 2. Salvar mensagem em tempo real enquanto o usuário digita
+        messageInput.addEventListener('input', () => {
+            localStorage.setItem('saved_whatsapp_msg', messageInput.value);
+        });
+
+        // 3. Função principal de envio
+        function sendWhatsApp() {
+            const phone = phoneInput.value.replace(/\D/g, ''); // Remove qualquer coisa que não seja número
+            const message = encodeURIComponent(messageInput.value); // Formata para URL
+
+            if (!phone) {
+                alert("Por favor, insira um número de telefone.");
+                return;
+            }
+
+            // Salva o último número usado também
+            localStorage.setItem('saved_whatsapp_phone', phone);
+
+            // Monta o link da API do WhatsApp
+            // Formato: https://wa.me/5511999999999?text=sua%20mensagem
+            const url = `https://wa.me/55${phone}?text=${message}`;
+
+            // Abre em uma nova aba
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>
